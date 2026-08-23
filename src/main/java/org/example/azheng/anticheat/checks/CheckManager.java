@@ -9,8 +9,8 @@ import org.example.azheng.anticheat.checks.movement.NoFallA;
 import org.example.azheng.anticheat.checks.movement.SpeedA;
 import org.example.azheng.anticheat.checks.packet.Blink;
 import org.example.azheng.anticheat.checks.packet.InvalidPitch;
-import org.example.azheng.anticheat.checks.packet.PingSpoof;
 import org.example.azheng.anticheat.checks.packet.Timer;
+import org.example.azheng.anticheat.checks.packet.TransactionSpoof;
 
 public class CheckManager {
     private final Plugin plugin;
@@ -47,8 +47,8 @@ public class CheckManager {
         PacketEvents.getAPI().getEventManager().registerListener(
                 new InvalidPitch("InvalidPitch"), PacketListenerPriority.NORMAL);
         PacketEvents.getAPI().getEventManager().registerListener(
-                new PingSpoof("PingSpoof"), PacketListenerPriority.NORMAL);
-        PacketEvents.getAPI().getEventManager().registerListener(
                 new Blink("Blink"), PacketListenerPriority.NORMAL);
+        PacketEvents.getAPI().getEventManager().registerListener(
+                new TransactionSpoof("TransactionSpoof"), PacketListenerPriority.NORMAL);
     }
 }

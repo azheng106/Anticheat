@@ -3,9 +3,7 @@ package org.example.azheng.anticheat.data;
 import org.bukkit.entity.Player;
 import org.example.azheng.anticheat.utils.EvictingList;
 
-import java.util.HashMap;
 import java.util.LinkedList;
-import java.util.Map;
 
 public class PlayerData {
     public PlayerData(Player player) {
@@ -49,11 +47,11 @@ public class PlayerData {
     public long lastMs = System.currentTimeMillis();
     public int threshold = 250;
 
-    // PingSpoof
-    public final Map<Long, Long> keepAliveSendTimes = new HashMap<>(); // id -> send time
-    public long lastKeepAliveRtt = 0;
-    public int flyingSinceKeepAlive = 0;
-    public int pingSpoofBuffer = 0;
+    // TransactionSpoof
+    public short transActionCounter = (short) -30000; // probe ids, outside vanilla's range
+    public Short pendingTransAction = null;           // outstanding probe, null = none in flight
+    public int flyingSinceTransResponse = 0;
+    public int transactionSpoofBuffer = 0;
 
     // Blink / FakeLag
     public long lastFlyingMs = System.currentTimeMillis();

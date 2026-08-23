@@ -13,8 +13,8 @@ import java.util.Arrays;
 import java.util.HashSet;
 
 /**
- * Detects Blink and FakeLag (both Vape modules). They share one packet signature:
- * outgoing flying packets are withheld, then arrive BUNCHED in a burst after silence.
+ * Detects Blink and FakeLag. They work in the same way:
+ * outgoing flying packets are withheld, then arrive bunched in a burst after silence.
  * Blink = one huge gap flushed at once; FakeLag = shorter bounded gaps, repeated.
  *
  * A vanilla client sends a flying packet ~every 50ms (one per tick). Real lag keeps
@@ -26,9 +26,10 @@ public class Blink extends Check {
         super(name);
     }
 
-    private static final long GAP_MS          = 200; // silence longer than ~4 ticks
-    private static final long BURST_WINDOW_MS = 30;  // a flush lands within this window
-    private static final int  BURST_MIN       = 4;   // bunched packets that count as a flush
+    private static final long GAP_MS          = 100; // silence longer than ~2 ticks
+    private static final long BURST_WINDOW_MS = 50;  // a flush lands within this window
+    private static final int  BURST_MIN       = 3;   // floor for the scaled burst requirement
+    private static final int  BURST_CAP       = 10;  // enough evidence; don't demand a full flush
 
     private final HashSet<PacketTypeCommon> flyingPackets = new HashSet<>(Arrays.asList(
             PacketType.Play.Client.PLAYER_FLYING,
@@ -42,7 +43,6 @@ public class Blink extends Check {
         if (!flyingPackets.contains(e.getPacketType())) return;
 
         Player p = e.getPlayer();
-        if (p == null) return;
         PlayerData data = Anticheat.instance.dataManager.getPlayerData(p);
         if (data == null) return;
 
@@ -70,11 +70,17 @@ public class Blink extends Check {
 
         if (now - data.blinkReleaseStart <= BURST_WINDOW_MS) {
             data.blinkReleaseCount++;
-            if (data.blinkReleaseCount >= BURST_MIN) {
+            // A queued hold of N ms should flush roughly N/50 flying packets; requiring
+            // most of that keeps short FakeLag holds detectable without loosening Blink.
+            int required = (int) Math.max(BURST_MIN, Math.min(BURST_CAP, data.blinkGap / 50 - 1));
+            if (data.blinkReleaseCount >= required) {
                 data.watchingRelease = false;
                 data.blinkBuffer++;
-                if (data.blinkBuffer > 3) {
-                    String mode = data.blinkGap > 1000 ? "Blink" : "FakeLag";
+                String mode = data.blinkGap > 1000 ? "Blink" : "FakeLag";
+                // FakeLag pulses every few hundred ms, so evidence accumulates fast and
+                // a lower threshold is safe; Blink toggles are rarer, keep it stricter.
+                int flagAt = mode.equals("Blink") ? 3 : 2;
+                if (data.blinkBuffer > flagAt) {
                     flag(p, mode + ": flushed " + data.blinkReleaseCount + " flying packets in "
                             + (now - data.blinkReleaseStart) + "ms after " + data.blinkGap + "ms silence");
                 }
