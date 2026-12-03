@@ -29,6 +29,7 @@ public class PlayerData {
     public boolean uncertainNext = false;   // the tick after a resync starts from an estimated motion
     public int ticksWithoutPosition = 0;    // flying packets without a position since the last one with
     public int attacksThisTick = 0;
+    public boolean reportedSprinting = false; // from START/STOP_SPRINTING, state at the end of the client's tick
     public int velocityGraceTicks = 0;
     public boolean predictionDebug = false; // /ac debug actionbar overlay
 

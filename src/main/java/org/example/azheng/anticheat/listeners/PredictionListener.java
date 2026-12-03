@@ -86,6 +86,9 @@ public class PredictionListener implements PacketListener {
             WrapperPlayClientEntityAction.Action action = new WrapperPlayClientEntityAction(e).getAction();
             if (action == WrapperPlayClientEntityAction.Action.START_SNEAKING) data.predictionState.sneaking = true;
             if (action == WrapperPlayClientEntityAction.Action.STOP_SNEAKING) data.predictionState.sneaking = false;
+            // Same timing for sprint: this is the sprint state at the end of this tick.
+            if (action == WrapperPlayClientEntityAction.Action.START_SPRINTING) data.reportedSprinting = true;
+            if (action == WrapperPlayClientEntityAction.Action.STOP_SPRINTING) data.reportedSprinting = false;
             return;
         }
 
@@ -106,6 +109,7 @@ public class PredictionListener implements PacketListener {
             // Handled properly in episode 11f; for now the next position is just resynced.
             data.ticksWithoutPosition++;
             data.attacksThisTick = 0;
+            state.lastSprinting = data.reportedSprinting;
             return;
         }
 
@@ -146,6 +150,11 @@ public class PredictionListener implements PacketListener {
             // given one: one tick of delta is enough to estimate the motion exactly.
             data.uncertainNext = !result.isSupported() && !"resync".equals(result.skipReason);
         }
+
+        // Air acceleration next tick depends on whether the player ended THIS tick sprinting.
+        // In the air the engine cannot see that (sprint only changes air movement a tick
+        // later), so take it from the client's sprint packets, which describe exactly that.
+        data.predictionState.lastSprinting = data.reportedSprinting;
 
         data.ticksWithoutPosition = 0;
         data.attacksThisTick = 0;
