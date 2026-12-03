@@ -16,6 +16,14 @@ public class PlayerState {
     /** Known from the client's ENTITY_ACTION packets, which arrive in tick order. */
     public boolean sneaking;
 
+    /**
+     * Whether the player was sprinting at the END of the previous tick. The client sets its
+     * air acceleration (jumpMovementFactor) from isSprinting() AFTER moving, so this tick's
+     * air movement uses last tick's sprint state. Ground speed reads the sprint attribute
+     * live, so it is not affected.
+     */
+    public boolean lastSprinting;
+
     /** Potion levels as amplifier + 1, so 0 means no effect. */
     public int speedLevel, slownessLevel, jumpBoostLevel;
 
@@ -28,6 +36,7 @@ public class PlayerState {
         s.collidedVertically = collidedVertically;
         s.yaw = yaw;
         s.sneaking = sneaking;
+        s.lastSprinting = lastSprinting;
         s.speedLevel = speedLevel;
         s.slownessLevel = slownessLevel;
         s.jumpBoostLevel = jumpBoostLevel;

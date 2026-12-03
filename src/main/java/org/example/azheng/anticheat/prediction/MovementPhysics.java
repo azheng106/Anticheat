@@ -91,7 +91,9 @@ public final class MovementPhysics {
         // Ground acceleration is scaled so that faster friction loss is made up for:
         // on normal blocks 0.16277136 / 0.546^3 = 1.0, on ice it is much smaller.
         float accelScale = 0.16277136F / (friction * friction * friction);
-        float accel = s.onGround ? aiMoveSpeed(s, sprint) * accelScale : jumpMovementFactor(sprint);
+        // Ground speed reads the sprint attribute live (this tick's sprint). Air acceleration
+        // is a field the client only updates after moving, so it still has last tick's sprint.
+        float accel = s.onGround ? aiMoveSpeed(s, sprint) * accelScale : jumpMovementFactor(s.lastSprinting);
 
         moveFlying(s, strafe, forward, accel);
 
@@ -102,6 +104,10 @@ public final class MovementPhysics {
         s.motionY *= 0.9800000190734863D; // 0.98F widened to double
         s.motionX *= (double) friction;
         s.motionZ *= (double) friction;
+
+        // EntityPlayer.onLivingUpdate: jumpMovementFactor is set from isSprinting() here,
+        // after the move, so it applies to the next tick.
+        s.lastSprinting = sprint;
         return attempted;
     }
 
