@@ -1,6 +1,8 @@
 package org.example.azheng.anticheat.data;
 
 import org.bukkit.entity.Player;
+import org.example.azheng.anticheat.prediction.PlayerState;
+import org.example.azheng.anticheat.prediction.PredictionResult;
 import org.example.azheng.anticheat.utils.EvictingList;
 
 import java.util.LinkedList;
@@ -11,7 +13,24 @@ public class PlayerData {
         this.lastX = player.getLocation().getX();
         this.lastY = player.getLocation().getY();
         this.lastZ = player.getLocation().getZ();
+
+        this.predictionState = new PlayerState();
+        this.predictionState.x = this.lastX;
+        this.predictionState.y = this.lastY;
+        this.predictionState.z = this.lastZ;
+        this.predictionState.yaw = player.getLocation().getYaw();
+        this.predictionState.onGround = player.isOnGround();
     }
+
+    // Prediction engine, maintained by listeners.PredictionListener
+    public PlayerState predictionState;
+    public PredictionResult lastPrediction;
+    public boolean teleportPending = true;  // the first position packet after joining just resyncs
+    public boolean uncertainNext = false;   // the tick after a resync starts from an estimated motion
+    public int ticksWithoutPosition = 0;    // flying packets without a position since the last one with
+    public int attacksThisTick = 0;
+    public int velocityGraceTicks = 0;
+    public boolean predictionDebug = false; // /ac debug actionbar overlay
 
     // General
     public Player player;
@@ -69,6 +88,7 @@ public class PlayerData {
     public long timerBalance = 0;
     public int reachABuffer = 0;
     public double reachBBuffer = 0f;
+    public double predictionABuffer = 0;
 
     public boolean isVelocityTaken() {
         return velXTicks > 0 || velYTicks > 0 || velZTicks > 0;
