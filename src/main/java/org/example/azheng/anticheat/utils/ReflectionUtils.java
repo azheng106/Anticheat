@@ -112,6 +112,61 @@ public class ReflectionUtils {
         return null;
     }
 
+    // ---------- Prediction engine helpers (cached, these run on every movement packet) ----------
+
+    private static final Class<?> NMS_AABB = getNMSClass("AxisAlignedBB");
+    private static final Field AABB_MIN_X = getField(NMS_AABB, "a");
+    private static final Field AABB_MIN_Y = getField(NMS_AABB, "b");
+    private static final Field AABB_MIN_Z = getField(NMS_AABB, "c");
+    private static final Field AABB_MAX_X = getField(NMS_AABB, "d");
+    private static final Field AABB_MAX_Y = getField(NMS_AABB, "e");
+    private static final Field AABB_MAX_Z = getField(NMS_AABB, "f");
+    private static java.lang.reflect.Constructor<?> aabbConstructor;
+
+    /** Builds an NMS AxisAlignedBB, for passing to {@link #getCollidingBlocks}. */
+    public static Object newBoundingBox(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
+        try {
+            if (aabbConstructor == null) {
+                aabbConstructor = NMS_AABB.getConstructor(double.class, double.class, double.class,
+                        double.class, double.class, double.class);
+            }
+            return aabbConstructor.newInstance(minX, minY, minZ, maxX, maxY, maxZ);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    /** Reads an NMS AxisAlignedBB as {minX, minY, minZ, maxX, maxY, maxZ}. */
+    public static double[] readBoundingBox(Object box) {
+        try {
+            return new double[]{
+                    AABB_MIN_X.getDouble(box), AABB_MIN_Y.getDouble(box), AABB_MIN_Z.getDouble(box),
+                    AABB_MAX_X.getDouble(box), AABB_MAX_Y.getDouble(box), AABB_MAX_Z.getDouble(box)};
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static final Class<?> PACKET = getNMSClass("Packet");
+    private static final Class<?> PACKET_PLAY_OUT_CHAT = getNMSClass("PacketPlayOutChat");
+    private static final Class<?> I_CHAT_BASE_COMPONENT = getNMSClass("IChatBaseComponent");
+    private static final Class<?> CHAT_COMPONENT_TEXT = getNMSClass("ChatComponentText");
+
+    /** Shows {@code text} above the hotbar. Chat packet position 2 is the actionbar in 1.8. */
+    public static void sendActionBar(Player player, String text) {
+        try {
+            Object component = CHAT_COMPONENT_TEXT.getConstructor(String.class).newInstance(text);
+            Object packet = PACKET_PLAY_OUT_CHAT.getConstructor(I_CHAT_BASE_COMPONENT, byte.class)
+                    .newInstance(component, (byte) 2);
+            Object entityPlayer = getEntityPlayer(player);
+            Object connection = entityPlayer.getClass().getField("playerConnection").get(entityPlayer);
+            connection.getClass().getMethod("sendPacket", PACKET).invoke(connection, packet);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
     public static int getPing(Player player) throws NoSuchFieldException, IllegalAccessException {
         Object entityPlayer = ReflectionUtils.getEntityPlayer(player);
         Field pingField = entityPlayer.getClass().getField("ping");

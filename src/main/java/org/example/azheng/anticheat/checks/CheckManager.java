@@ -3,14 +3,21 @@ package org.example.azheng.anticheat.checks;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.example.azheng.anticheat.checks.combat.*;
 import org.example.azheng.anticheat.checks.movement.NoFallA;
+import org.example.azheng.anticheat.checks.movement.PredictionA;
 import org.example.azheng.anticheat.checks.movement.SpeedA;
 import org.example.azheng.anticheat.checks.packet.Blink;
 import org.example.azheng.anticheat.checks.packet.InvalidPitch;
 import org.example.azheng.anticheat.checks.packet.Timer;
 import org.example.azheng.anticheat.checks.packet.TransactionSpoof;
+import org.example.azheng.anticheat.data.PlayerData;
+import org.example.azheng.anticheat.prediction.PredictionResult;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class CheckManager {
     private final Plugin plugin;
@@ -19,7 +26,19 @@ public class CheckManager {
         this.plugin = plugin;
     }
 
+    private final List<PredictionCheck> predictionChecks = new ArrayList<>();
+
+    /** Called by listeners.PredictionListener after every predicted movement packet. */
+    public void onPrediction(Player player, PlayerData data, PredictionResult result) {
+        for (PredictionCheck check : predictionChecks) {
+            check.onPrediction(player, data, result);
+        }
+    }
+
     public void registerChecks() {
+        // PREDICTION (fed by listeners.PredictionListener, not registered with PacketEvents)
+        predictionChecks.add(new PredictionA("Prediction (A)"));
+
         // COMBAT
 //        PacketEvents.getAPI().getEventManager().registerListener(
 //                new KillauraA("Aura (A)"), PacketListenerPriority.NORMAL);

@@ -8,3 +8,11 @@ commands:
   ping:
     description: View a player's ping
     usage: /ping <player>
+  ac:
+    description: Anticheat debug tools
+    usage: /ac debug [mathsin]
+    permission: anticheat.admin
+permissions:
+  anticheat.admin:
+    description: Use /ac
+    default: op
