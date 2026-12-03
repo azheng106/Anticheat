@@ -12,7 +12,7 @@ The following checks below have been implemented:
 | KillauraA | Blink | NoFallB |
 | KillauraB | Invalid Pitch | SpeedA |
 | ReachA | PingSpoof | |
-| ReachB | | |
+| ReachB | TransactionSpoof | |
 
 ## Check Explanations ❓
 Below check explanations for the first few episodes (the later episodes go more in-depth into explanation) can be found:
