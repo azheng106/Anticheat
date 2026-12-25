@@ -40,8 +40,8 @@ public class CheckManager {
         predictionChecks.add(new PredictionA("Prediction (A)"));
 
         // COMBAT
-//        PacketEvents.getAPI().getEventManager().registerListener(
-//                new KillauraA("Aura (A)"), PacketListenerPriority.NORMAL);
+        PacketEvents.getAPI().getEventManager().registerListener(
+                new KillauraA("Aura (A)"), PacketListenerPriority.NORMAL);
         PacketEvents.getAPI().getEventManager().registerListener(
                 new KillauraB("Aura (B)"), PacketListenerPriority.NORMAL);
 //        PacketEvents.getAPI().getEventManager().registerListener(
@@ -65,8 +65,8 @@ public class CheckManager {
                 new Timer("Timer"), PacketListenerPriority.NORMAL);
         PacketEvents.getAPI().getEventManager().registerListener(
                 new InvalidPitch("InvalidPitch"), PacketListenerPriority.NORMAL);
-        PacketEvents.getAPI().getEventManager().registerListener(
-                new Blink("Blink"), PacketListenerPriority.NORMAL);
+//        PacketEvents.getAPI().getEventManager().registerListener(
+//                new Blink("Blink"), PacketListenerPriority.NORMAL);
         PacketEvents.getAPI().getEventManager().registerListener(
                 new TransactionSpoof("TransactionSpoof"), PacketListenerPriority.NORMAL);
     }

@@ -1,2 +1,7 @@
 # Project exclude paths
 /target/
+# Personal notes and video scripts, never pushed
+/docs/
+
+# Remotion motion graphics for the videos, never pushed
+/video/

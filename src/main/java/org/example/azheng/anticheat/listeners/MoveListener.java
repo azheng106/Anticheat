@@ -78,9 +78,9 @@ public class MoveListener implements PacketListener, Listener {
         // Increment differently because different materials are more "aggressive"
         // Want to increase slime quickly because slime instantly causes bounciness/weird movement, so we want check exemptions to increase instantly
         data.iceTicks = Math.max(0, data.onIce ? Math.min(60, data.iceTicks + 3) : data.iceTicks - 1);
-        data.slimeTicks = Math.max(0, data.onIce ? Math.min(60, data.slimeTicks + 8) : data.iceTicks - 1);
+        data.slimeTicks = Math.max(0, data.onSlime ? Math.min(60, data.slimeTicks + 8) : data.slimeTicks - 1);
         data.underBlockTicks = Math.max(0, data.underBlock ? Math.min(60, data.underBlockTicks + 3)  : data.underBlockTicks - 1);
-        data.liquidTicks = Math.max(0, data.onIce ? Math.min(40, data.liquidTicks + 1) : data.iceTicks - 1);
+        data.liquidTicks = Math.max(0, data.inLiquid ? Math.min(40, data.liquidTicks + 1) : data.liquidTicks - 1);
 
         data.lastX = x;
         data.lastY = y;

@@ -71,7 +71,7 @@ public final class Input {
         if (forward == -1) sb.append("S ");
         if (strafe == 1) sb.append("A ");
         if (strafe == -1) sb.append("D ");
-        if (sb.length() == 0) return "-";
+        if (sb.isEmpty()) return "-";
         return sb.toString().trim();
     }
 
