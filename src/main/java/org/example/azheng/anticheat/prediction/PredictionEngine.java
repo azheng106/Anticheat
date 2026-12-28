@@ -17,7 +17,7 @@ public class PredictionEngine {
 
     /**
      * Ticks where a box is closer than this to the player's sides count as touching a
-     * wall. Stepping up and wall sliding are not simulated yet (episode 11e), so those
+     * wall. Stepping up and wall sliding are not simulated yet (episode 13), so those
      * ticks are skipped instead of guessed.
      */
     private static final double WALL_MARGIN = 0.05;
@@ -69,7 +69,7 @@ public class PredictionEngine {
             return result.withSkipReason("collision");
         }
         if (start.sneaking && start.onGround && nearEdge(startBox, bestAttempt, boxes)) {
-            // The client would have clamped the movement to stop at the edge (11e).
+            // The client would have clamped the movement to stop at the edge (episode 13).
             return result.withSkipReason("sneak edge");
         }
         return result;

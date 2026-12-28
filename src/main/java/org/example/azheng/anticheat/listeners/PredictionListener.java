@@ -106,7 +106,7 @@ public class PredictionListener implements PacketListener {
 
         if (!hasPosition) {
             // The client moved less than 0.03 blocks this tick and did not say where it is.
-            // Handled properly in episode 11f; for now the next position is just resynced.
+            // Handled properly in episode 14; for now the next position is just resynced.
             data.ticksWithoutPosition++;
             data.attacksThisTick = 0;
             state.lastSprinting = data.reportedSprinting;
@@ -177,7 +177,7 @@ public class PredictionListener implements PacketListener {
         PacketTypeCommon type = e.getPacketType();
 
         if (type == PacketType.Play.Server.ENTITY_VELOCITY) {
-            // Knockback. We do not know which client tick applies it until episode 11g,
+            // Knockback. We do not know which client tick applies it until episode 15,
             // so skip roughly a round trip of ticks plus the time it takes to settle.
             if (new WrapperPlayServerEntityVelocity(e).getEntityId() == p.getEntityId()) {
                 data.velocityGraceTicks = velocityGrace(p);
@@ -216,7 +216,7 @@ public class PredictionListener implements PacketListener {
 
     /**
      * Blocks with movement rules the engine does not have yet: water, lava, ladders,
-     * vines, cobwebs, soul sand and slime (episode 11h). Ice works already, it only
+     * vines, cobwebs, soul sand and slime (episode 16). Ice works already, it only
      * changes the friction value.
      */
     private String unsupportedBlock(World world, AABB area) {
